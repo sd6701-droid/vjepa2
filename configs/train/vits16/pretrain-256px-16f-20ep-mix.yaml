@@ -1,8 +1,9 @@
 app: vjepa
 nodes: 1
-tasks_per_node: 2
+tasks_per_node: 4
 cpus_per_task: 32
 mem_per_gpu: 220G
+# 4x L40S (global batch 128), tubelet 2, act-ckpt on; otherwise same as pretrain-256px-16f-300ep-ssv2.yaml.
 folder: /gpfs/scratch/sd6701/vjepa2_runs/vits.mix.256px.16f.20ep.t2
 data:
   dataset_type: VideoDataset
