@@ -3,14 +3,14 @@ nodes: 1
 tasks_per_node: 2
 cpus_per_task: 32
 mem_per_gpu: 220G
-# SSv2 only, 2x A100 (global batch 2 x 32 = 64), tubelet 2, no act-ckpt, 50 epochs, lr 2.7e-4, ipe_scale 1.0.
+# SSv2 only, 2x A100 (64 per GPU -> global batch 128), tubelet 2, no act-ckpt, 50 epochs, lr 4e-4, ipe_scale 1.0.
 # Encoder: ViT-S (unchanged). Predictor shrunk to depth 4, width 192, 3 heads (~1.9M params, was ~21M).
 folder: /gpfs/scratch/sd6701/vjepa2_runs/vits.ssv2.256px.16f.50ep.t2.pred4x192
 data:
   dataset_type: VideoDataset
   datasets:
   - /gpfs/scratch/sd6701/personal/salt/datasets/ssv2/labels/train.json
-  batch_size: 32
+  batch_size: 64
   crop_size: 256
   patch_size: 16
   dataset_fpcs:
@@ -93,9 +93,9 @@ optimization:
   ipe: null
   # 1.0 so the cosine reaches final_lr exactly at epoch 50 (1.25 stopped it at ~4.6e-5)
   ipe_scale: 1.0
-  # linear batch scaling: 4e-4 x 64/96 ~= 2.7e-4; start_lr keeps the same lr/6 ratio
-  lr: 0.00027
-  start_lr: 4.5e-05
-  # 5 epochs x ~2,640 steps (global batch 64) ~= 13k warmup steps, same as the earlier SSv2 runs
+  # global batch 128 = same as the earlier 4x32 SSv2 runs, so their lr / start_lr apply unchanged
+  lr: 0.0004
+  start_lr: 6.7e-05
+  # 5 epochs x 1,319 steps (global batch 128) ~= 6.6k warmup steps
   warmup: 5
   weight_decay: 0.04

@@ -3,10 +3,10 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1          # app.main spawns one process per GPU itself
 #SBATCH --partition=a100_long         # a100_short caps at 3 days; long allows 28
-#SBATCH --gres=gpu:a100:2            # 2x A100 -> global batch 2 x 32 = 64
+#SBATCH --gres=gpu:a100:2            # 2x A100 -> global batch 2 x 64 = 128
 #SBATCH --cpus-per-task=20           # 8 dataloader workers per GPU + main procs
 #SBATCH --mem=120G
-#SBATCH --time=4-00:00:00            # 50 SSv2 epochs x ~2.6k steps = ~132k steps
+#SBATCH --time=4-00:00:00            # 50 SSv2 epochs x 1,319 steps = ~66k steps
 #SBATCH --output=/gpfs/scratch/sd6701/vjepa2_runs/logs/%x_%j.log
 #SBATCH --error=/gpfs/scratch/sd6701/vjepa2_runs/logs/%x_%j.err
 #SBATCH --requeue                    # a requeue keeps the job id -> same RUN_ID -> resumes from latest.pt
