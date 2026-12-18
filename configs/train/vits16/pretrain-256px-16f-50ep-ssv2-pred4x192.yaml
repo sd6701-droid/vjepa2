@@ -1,0 +1,101 @@
+app: vjepa
+nodes: 1
+tasks_per_node: 2
+cpus_per_task: 32
+mem_per_gpu: 220G
+# SSv2 only, 2x A100 (global batch 2 x 32 = 64), tubelet 2, no act-ckpt, 50 epochs, lr 2.7e-4, ipe_scale 1.0.
+# Encoder: ViT-S (unchanged). Predictor shrunk to depth 4, width 192, 3 heads (~1.9M params, was ~21M).
+folder: /gpfs/scratch/sd6701/vjepa2_runs/vits.ssv2.256px.16f.50ep.t2.pred4x192
+data:
+  dataset_type: VideoDataset
+  datasets:
+  - /gpfs/scratch/sd6701/personal/salt/datasets/ssv2/labels/train.json
+  batch_size: 32
+  crop_size: 256
+  patch_size: 16
+  dataset_fpcs:
+  - 16
+  # 2 = V-JEPA 2 default (2 frames per token, 2048 tokens/clip). Our earlier runs used 1
+  # (4096 tokens/clip, ~2x+ compute); t1 and t2 checkpoints are not directly comparable,
+  # and the eval config's tubelet_size must match this value.
+  tubelet_size: 2
+  fps: 4
+  num_workers: 8
+  persistent_workers: true
+  pin_mem: true
+data_aug:
+  auto_augment: false
+  motion_shift: false
+  random_resize_aspect_ratio:
+  - 0.75
+  - 1.35
+  random_resize_scale:
+  - 0.3
+  - 1.0
+  reprob: 0.0
+loss:
+  loss_exp: 1.0
+mask:
+- aspect_ratio:
+  - 0.75
+  - 1.5
+  full_complement: false
+  max_keep: null
+  max_temporal_keep: 1.0
+  num_blocks: 8
+  spatial_scale:
+  - 0.15
+  - 0.15
+  temporal_scale:
+  - 1.0
+  - 1.0
+- aspect_ratio:
+  - 0.75
+  - 1.5
+  full_complement: false
+  max_keep: null
+  max_temporal_keep: 1.0
+  num_blocks: 2
+  spatial_scale:
+  - 0.7
+  - 0.7
+  temporal_scale:
+  - 1.0
+  - 1.0
+meta:
+  use_wandb: true
+  wandb_project: vjepa2
+  dtype: bfloat16
+  eval_freq: 100
+  load_checkpoint: true
+  read_checkpoint: null
+  save_every_freq: 5
+  seed: 239
+  use_sdpa: true
+model:
+  model_name: vit_small
+  pred_depth: 4
+  pred_embed_dim: 192
+  pred_num_heads: 3
+  uniform_power: true
+  use_activation_checkpointing: false
+  use_mask_tokens: true
+  use_rope: true
+  zero_init_mask_tokens: true
+optimization:
+  ema:
+  - 0.99925
+  - 0.99925
+  epochs: 50
+  final_lr: 1.0e-06
+  final_weight_decay: 0.04
+  # null -> iterations per epoch = len(dataloader), i.e. a true dataset epoch
+  ipe: null
+  # 1.0 so the cosine reaches final_lr exactly at epoch 50 (1.25 stopped it at ~4.6e-5)
+  ipe_scale: 1.0
+  # linear batch scaling: 4e-4 x 64/96 ~= 2.7e-4; start_lr keeps the same lr/6 ratio
+  lr: 0.00027
+  start_lr: 4.5e-05
+  # 5 epochs x ~2,640 steps (global batch 64) ~= 13k warmup steps, same as the earlier SSv2 runs
+  warmup: 5
+  weight_decay: 0.04
